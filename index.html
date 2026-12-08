@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro & Consulta de CNPJ - Pessoa Jurídica</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1120;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 640px) {
+      .col-8, .col-6, .col-4, .col-3 {
+        grid-column: span 12;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    label span.req {
+      color: var(--danger);
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    input.valid { border-color: var(--success); }
+    input.invalid { border-color: var(--danger); }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .hint.ok { color: var(--success); }
+    .hint.err { color: var(--danger); }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f1f5f9;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #475569; }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Cartão CNPJ Preview */
+    .cnpj-doc {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      padding: 20px;
+      border: 2px solid #cbd5e1;
+      font-family: "Courier New", Courier, monospace;
+    }
+
+    .cnpj-doc-header {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cnpj-doc-header small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #475569;
+    }
+
+    .cnpj-doc-header h2 {
+      font-size: 0.95rem;
+      margin-top: 4px;
+      font-weight: 800;
+    }
+
+    .doc-box {
+      border: 1px solid #94a3b8;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      background: #f8fafc;
+    }
+
+    .doc-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      color: #475569;
+      font-weight: 700;
+      display: block;
+    }
+
+    .doc-value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .doc-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Lista de Empresas Salvas */
+    .saved-section {
+      margin-top: 28px;
+    }
+
+    .saved-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      max-width: 320px;
+      width: 100%;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: #fff;
+      border-left: 4px solid var(--primary);
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(15px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🏢 Gestão Cadastral de CNPJ</h1>
+        <p>Cadastro, validação matemática e consulta automática de Pessoa Jurídica</p>
+      </div>
+      <span class="badge">Receita Federal / BrasilAPI + ViaCEP</span>
+    </header>
+
+    <div class="grid-layout">
+      <!-- Formulário -->
+      <section class="card">
+        <div class="card-title">
+          <span>Dados da Pessoa Jurídica</span>
+          <button type="button" class="btn-secondary" id="btnExemplo" style="padding: 6px 10px; font-size: 0.8rem;">
+            Preencher Exemplo
+          </button>
+        </div>
+
+        <form id="cnpjForm" novalidate>
+          <div class="form-grid">
+            <!-- CNPJ -->
+            <div class="field col-6">
+              <label for="cnpj">Número do CNPJ <span class="req">*</span></label>
+              <div class="input-group">
+                <input type="text" id="cnpj" placeholder="00.000.000/0000-00" maxlength="18" required />
+                <button type="button" class="btn-primary" id="btnBuscarCnpj" title="Consultar dados na Receita">
+                  Buscar
+                </button>
+              </div>
+              <span class="hint" id="cnpjHint">Digite os 14 números do CNPJ</span>
+            </div>
+
+            <!-- Nome da Empresa -->
+            <div class="field col-6">
+              <label for="nomeEmpresa">Nome da Empresa (Razão Social) <span class="req">*</span></label>
+              <input type="text" id="nomeEmpresa" placeholder="Ex: Tecnologia Alfa Ltda" required />
+              <span class="hint"></span>
+            </div>
+
+            <!-- Dono -->
+            <div class="field col-6">
+              <label for="nomeDono">Nome do Dono / Sócio-Administrador <span class="req">*</span></label>
+              <input type="text" id="nomeDono" placeholder="Nome completo do responsável" required />
+            </div>
+
+            <!-- Fundador -->
+            <div class="field col-6">
+              <label for="nomeFundador">Nome do Fundador da Empresa <span class="req">*</span></label>
+              <input type="text" id="nomeFundador" placeholder="Nome completo do fundador" required />
+            </div>
+
+            <!-- Telefone -->
+            <div class="field col-6">
+              <label for="telefone">Telefone <span class="req">*</span></label>
+              <input type="tel" id="telefone" placeholder="(00) 00000-0000" maxlength="15" required />
+            </div>
+
+            <!-- Email -->
+            <div class="field col-6">
+              <label for="email">E-mail Corporativo <span class="req">*</span></label>
+              <input type="email" id="email" placeholder="contato@empresa.com.br" required />
+            </div>
+
+            <!-- CEP -->
+            <div class="field col-4">
+              <label for="cep">CEP <span class="req">*</span></label>
+              <div class="input-group">
+                <input type="text" id="cep" placeholder="00000-000" maxlength="9" required />
+                <button type="button" class="btn-secondary" id="btnBuscarCep" title="Buscar endereço pelo CEP">
+                  CEP
+                </button>
+              </div>
+            </div>
+
+            <!-- Cidade -->
+            <div class="field col-5" style="grid-column: span 5;">
+              <label for="cidade">Cidade <span class="req">*</span></label>
+              <input type="text" id="cidade" placeholder="Ex: Votuporanga" required />
+            </div>
+
+            <!-- Estado -->
+            <div class="field col-3">
+              <label for="estado">Estado (UF) <span class="req">*</span></label>
+              <select id="estado" required>
+                <option value="">UF</option>
+                <option value="AC">AC</option><option value="AL">AL</option><option value="AP">AP</option>
+                <option value="AM">AM</option><option value="BA">BA</option><option value="CE">CE</option>
+                <option value="DF">DF</option><option value="ES">ES</option><option value="GO">GO</option>
+                <option value="MA">MA</option><option value="MT">MT</option><option value="MS">MS</option>
+                <option value="MG">MG</option><option value="PA">PA</option><option value="PB">PB</option>
+                <option value="PR">PR</option><option value="PE">PE</option><option value="PI">PI</option>
+                <option value="RJ">RJ</option><option value="RN">RN</option><option value="RS">RS</option>
+                <option value="RO">RO</option><option value="RR">RR</option><option value="SC">SC</option>
+                <option value="SP">SP</option><option value="SE">SE</option><option value="TO">TO</option>
+              </select>
+            </div>
+
+            <!-- Endereço -->
+            <div class="field col-12">
+              <label for="endereco">Endereço Completo (Logradouro, Número, Bairro) <span class="req">*</span></label>
+              <input type="text" id="endereco" placeholder="Rua das Flores, 123 - Centro" required />
+            </div>
+          </div>
+
+          <div class="actions-bar">
+            <button type="submit" class="btn-success">💾 Salvar Cadastro</button>
+            <button type="button" class="btn-secondary" id="btnCopiar">📋 Copiar Ficha</button>
+            <button type="button" class="btn-secondary" id="btnLimpar">🧹 Limpar</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Pré-visualização Cartão CNPJ -->
+      <aside class="card">
+        <div class="card-title">
+          <span>Comprovante Cadastral (Preview)</span>
+        </div>
+
+        <div class="cnpj-doc" id="cartaoPreview">
+          <div class="cnpj-doc-header">
+            <small>REPÚBLICA FEDERATIVA DO BRASIL</small>
+            <h2>CADASTRO NACIONAL DA PESSOA JURÍDICA</h2>
+          </div>
+
+          <div class="doc-box">
+            <span class="doc-label">Número de Inscrição (CNPJ)</span>
+            <span class="doc-value" id="prevCnpj">00.000.000/0000-00</span>
+          </div>
+
+          <div class="doc-box">
+            <span class="doc-label">Nome Empresarial (Razão Social)</span>
+            <span class="doc-value" id="prevNomeEmpresa">---</span>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-box">
+              <span class="doc-label">Dono / Sócio-Admin</span>
+              <span class="doc-value" id="prevDono">---</span>
+            </div>
+            <div class="doc-box">
+              <span class="doc-label">Fundador</span>
+              <span class="doc-value" id="prevFundador">---</span>
+            </div>
+          </div>
+
+          <div class="doc-box">
+            <span class="doc-label">Logradouro / Endereço</span>
+            <span class="doc-value" id="prevEndereco">---</span>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-box">
+              <span class="doc-label">CEP</span>
+              <span class="doc-value" id="prevCep">00000-000</span>
+            </div>
+            <div class="doc-box">
+              <span class="doc-label">Município / UF</span>
+              <span class="doc-value" id="prevCidadeUf">--- / --</span>
+            </div>
+          </div>
+
+          <div class="doc-row">
+            <div class="doc-box">
+              <span class="doc-label">Telefone</span>
+              <span class="doc-value" id="prevTelefone">---</span>
+            </div>
+            <div class="doc-box">
+              <span class="doc-label">Endereço Eletrônico (E-mail)</span>
+              <span class="doc-value" id="prevEmail">---</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Lista de Registros Salvos -->
+    <section class="card saved-section">
+      <div class="saved-header">
+        <div class="card-title" style="margin-bottom: 0;">
+          <span>Empresas Cadastradas (<span id="totalRegistros">0</span>)</span>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="filtroBusca" class="search-box" placeholder="Filtrar por empresa, CNPJ ou dono..." />
+          <button type="button" class="btn-secondary" id="btnExportJson">Exportar JSON</button>
+          <button type="button" class="btn-secondary" id="btnExportCsv">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>CNPJ</th>
+              <th>Empresa</th>
+              <th>Dono / Fundador</th>
+              <th>Contato</th>
+              <th>Cidade/UF</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaEmpresas">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--muted);">Nenhuma empresa cadastrada ainda.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Elementos do DOM
+    const form = document.getElementById("cnpjForm");
+    const inputs = {
+      cnpj: document.getElementById("cnpj"),
+      nomeEmpresa: document.getElementById("nomeEmpresa"),
+      nomeDono: document.getElementById("nomeDono"),
+      nomeFundador: document.getElementById("nomeFundador"),
+      telefone: document.getElementById("telefone"),
+      email: document.getElementById("email"),
+      cep: document.getElementById("cep"),
+      cidade: document.getElementById("cidade"),
+      estado: document.getElementById("estado"),
+      endereco: document.getElementById("endereco"),
+    };
+
+    const cnpjHint = document.getElementById("cnpjHint");
+    const STORAGE_KEY = "cadastro_empresas_cnpj_v1";
+    let empresas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    // Notificação Toast
+    function showToast(msg, type = "info") {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.borderLeftColor =
+        type === "error" ? "var(--danger)" : type === "success" ? "var(--success)" : "var(--primary)";
+      toast.classList.add("show");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    // Máscaras
+    function maskCnpj(v) {
+      return v
+        .replace(/\D/g, "")
+        .slice(0, 14)
+        .replace(/^(\d{2})(\d)/, "$1.$2")
+        .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+        .replace(/\.(\d{3})(\d)/, ".$1/$2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+    }
+
+    function maskCep(v) {
+      return v
+        .replace(/\D/g, "")
+        .slice(0, 8)
+        .replace(/^(\d{5})(\d)/, "$1-$2");
+    }
+
+    function maskPhone(v) {
+      const d = v.replace(/\D/g, "").slice(0, 11);
+      if (d.length <= 10) {
+        return d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2");
+      }
+      return d.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    // Validação Matemática Oficial do CNPJ (Módulo 11)
+    function validarCnpj(cnpj) {
+      const numeros = cnpj.replace(/\D/g, "");
+      if (numeros.length !== 14 || /^(\d)\1+$/.test(numeros)) return false;
+
+      const calcDigito = (base, pesos) => {
+        let soma = 0;
+        for (let i = 0; i < pesos.length; i++) {
+          soma += parseInt(base[i], 10) * pesos[i];
+        }
+        const resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+      };
+
+      const d1 = calcDigito(numeros, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+      const d2 = calcDigito(numeros, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
+
+      return d1 === parseInt(numeros[12], 10) && d2 === parseInt(numeros[13], 10);
+    }
+
+    // Atualiza Preview em Tempo Real
+    function atualizarPreview() {
+      document.getElementById("prevCnpj").textContent = inputs.cnpj.value || "00.000.000/0000-00";
+      document.getElementById("prevNomeEmpresa").textContent = inputs.nomeEmpresa.value || "---";
+      document.getElementById("prevDono").textContent = inputs.nomeDono.value || "---";
+      document.getElementById("prevFundador").textContent = inputs.nomeFundador.value || "---";
+      document.getElementById("prevEndereco").textContent = inputs.endereco.value || "---";
+      document.getElementById("prevCep").textContent = inputs.cep.value || "00000-000";
+      document.getElementById("prevCidadeUf").textContent =
+        `${inputs.cidade.value || "---"} / ${inputs.estado.value || "--"}`;
+      document.getElementById("prevTelefone").textContent = inputs.telefone.value || "---";
+      document.getElementById("prevEmail").textContent = inputs.email.value || "---";
+    }
+
+    // Eventos de Digitação
+    inputs.cnpj.addEventListener("input", (e) => {
+      e.target.value = maskCnpj(e.target.value);
+      const raw = e.target.value.replace(/\D/g, "");
+      if (raw.length === 0) {
+        e.target.classList.remove("valid", "invalid");
+        cnpjHint.textContent = "Digite os 14 números do CNPJ";
+        cnpjHint.className = "hint";
+      } else if (raw.length < 14) {
+        e.target.classList.remove("valid", "invalid");
+        cnpjHint.textContent = `Faltam ${14 - raw.length} dígitos...`;
+        cnpjHint.className = "hint";
+      } else if (validarCnpj(raw)) {
+        e.target.classList.add("valid");
+        e.target.classList.remove("invalid");
+        cnpjHint.textContent = "✓ CNPJ matematicamente válido";
+        cnpjHint.className = "hint ok";
+      } else {
+        e.target.classList.add("invalid");
+        e.target.classList.remove("valid");
+        cnpjHint.textContent = "✕ Dígitos verificadores inválidos";
+        cnpjHint.className = "hint err";
+      }
+      atualizarPreview();
+    });
+
+    inputs.cep.addEventListener("input", (e) => {
+      e.target.value = maskCep(e.target.value);
+      atualizarPreview();
+    });
+
+    inputs.telefone.addEventListener("input", (e) => {
+      e.target.value = maskPhone(e.target.value);
+      atualizarPreview();
+    });
+
+    Object.values(inputs).forEach((el) => {
+      el.addEventListener("input", atualizarPreview);
+      el.addEventListener("change", atualizarPreview);
+    });
+
+    // Consulta Real na Receita via BrasilAPI
+    document.getElementById("btnBuscarCnpj").addEventListener("click", async () => {
+      const cnpjLimpo = inputs.cnpj.value.replace(/\D/g, "");
+      if (!validarCnpj(cnpjLimpo)) {
+        showToast("Informe um CNPJ válido com 14 dígitos antes de buscar.", "error");
+        inputs.cnpj.focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnBuscarCnpj");
+      btn.disabled = true;
+      btn.textContent = "Buscando...";
+
+      try {
+        const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjLimpo}`);
+        if (!res.ok) throw new Error("CNPJ não encontrado na base pública.");
+        const data = await res.json();
+
+        inputs.nomeEmpresa.value = data.razao_social || data.nome_fantasia || "";
+        inputs.cep.value = maskCep(data.cep || "");
+        inputs.cidade.value = data.municipio || "";
+        inputs.estado.value = data.uf || "";
+        inputs.endereco.value = [
+          data.descricao_tipo_de_logradouro,
+          data.logradouro,
+          data.numero ? `, ${data.numero}` : "",
+          data.bairro ? ` - ${data.bairro}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .replace(/\s+,/g, ",");
+
+        if (data.ddd_telefone_1) {
+          inputs.telefone.value = maskPhone(data.ddd_telefone_1);
+        }
+        if (data.email) {
+          inputs.email.value = data.email.toLowerCase();
+        }
+        if (Array.isArray(data.qsa) && data.qsa.length > 0) {
+          const socio = data.qsa[0].nome_socio || "";
+          inputs.nomeDono.value = socio;
+          if (!inputs.nomeFundador.value) inputs.nomeFundador.value = socio;
+        }
+
+        atualizarPreview();
+        showToast("Dados preenchidos com sucesso via Receita Federal!", "success");
+      } catch (err) {
+        showToast(err.message || "Erro ao consultar CNPJ.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Buscar";
+      }
+    });
+
+    // Consulta CEP via ViaCEP
+    document.getElementById("btnBuscarCep").addEventListener("click", async () => {
+      const cepLimpo = inputs.cep.value.replace(/\D/g, "");
+      if (cepLimpo.length !== 8) {
+        showToast("Digite um CEP válido com 8 dígitos.", "error");
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+        const data = await res.json();
+        if (data.erro) throw new Error("CEP não encontrado.");
+
+        inputs.cidade.value = data.localidade || "";
+        inputs.estado.value = data.uf || "";
+        inputs.endereco.value = `${data.logradouro || ""}${data.bairro ? " - " + data.bairro : ""}`;
+        atualizarPreview();
+        showToast("Endereço localizado pelo CEP!", "success");
+      } catch (err) {
+        showToast(err.message || "Erro ao buscar CEP.", "error");
+      }
+    });
+
+    // Preencher Exemplo
+    document.getElementById("btnExemplo").addEventListener("click", () => {
+      inputs.cnpj.value = "00.000.000/0001-91";
+      inputs.cnpj.dispatchEvent(new Event("input"));
+      inputs.nomeEmpresa.value = "Banco do Brasil S.A.";
+      inputs.nomeDono.value = "Tarciana Paula Gomes Medeiros";
+      inputs.nomeFundador.value = "Dom João VI";
+      inputs.telefone.value = "(61) 3493-9002";
+      inputs.email.value = "atendimento@bb.com.br";
+      inputs.cep.value = "70040-912";
+      inputs.cidade.value = "Brasília";
+      inputs.estado.value = "DF";
+      inputs.endereco.value = "SAUN Quadra 5, Lote B, Edifício Banco do Brasil - Asa Norte";
+      atualizarPreview();
+      showToast("Exemplo preenchido! Clique em 'Buscar' para testar consulta real.", "info");
+    });
+
+    // Salvar no LocalStorage
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validarCnpj(inputs.cnpj.value)) {
+        showToast("Corrija o número do CNPJ antes de salvar.", "error");
+        inputs.cnpj.focus();
+        return;
+      }
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const registro = {
+        id: Date.now(),
+        cnpj: inputs.cnpj.value,
+        nomeEmpresa: inputs.nomeEmpresa.value.trim(),
+        nomeDono: inputs.nomeDono.value.trim(),
+        nomeFundador: inputs.nomeFundador.value.trim(),
+        telefone: inputs.telefone.value.trim(),
+        email: inputs.email.value.trim(),
+        cep: inputs.cep.value.trim(),
+        cidade: inputs.cidade.value.trim(),
+        estado: inputs.estado.value,
+        endereco: inputs.endereco.value.trim(),
+      };
+
+      const idxExistente = empresas.findIndex((item) => item.cnpj === registro.cnpj);
+      if (idxExistente >= 0) {
+        empresas[idxExistente] = registro;
+        showToast("Cadastro existente atualizado!", "success");
+      } else {
+        empresas.unshift(registro);
+        showToast("Empresa salva com sucesso!", "success");
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(empresas));
+      renderTabela();
+    });
+
+    // Renderizar Tabela
+    function renderTabela(filtro = "") {
+      const tbody = document.getElementById("tabelaEmpresas");
+      const termo = filtro.toLowerCase();
+      const filtradas = empresas.filter(
+        (emp) =>
+          emp.nomeEmpresa.toLowerCase().includes(termo) ||
+          emp.cnpj.includes(termo) ||
+          emp.nomeDono.toLowerCase().includes(termo) ||
+          emp.nomeFundador.toLowerCase().includes(termo)
+      );
+
+      document.getElementById("totalRegistros").textContent = empresas.length;
+
+      if (filtradas.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Nenhum registro encontrado.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtradas
+        .map(
+          (emp) => `
+        <tr>
+          <td><strong>${emp.cnpj}</strong></td>
+          <td>${emp.nomeEmpresa}</td>
+          <td>
+            <div><strong>Dono:</strong> ${emp.nomeDono}</div>
+            <div style="font-size:0.8rem;color:var(--muted);"><strong>Fundador:</strong> ${emp.nomeFundador}</div>
+          </td>
+          <td>
+            <div>${emp.telefone}</div>
+            <div style="font-size:0.8rem;color:var(--muted);">${emp.email}</div>
+          </td>
+          <td>${emp.cidade}/${emp.estado}<br><small style="color:var(--muted);">${emp.cep}</small></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-secondary" style="padding:5px 9px;font-size:0.78rem;" onclick="carregarRegistro(${emp.id})">Editar</button>
+              <button type="button" class="btn-danger" onclick="excluirRegistro(${emp.id})">Excluir</button>
+            </div>
+          </td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    window.carregarRegistro = (id) => {
+      const emp = empresas.find((e) => e.id === id);
+      if (!emp) return;
+      Object.keys(inputs).forEach((key) => {
+        inputs[key].value = emp[key] || "";
+      });
+      inputs.cnpj.dispatchEvent(new Event("input"));
+      atualizarPreview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("Dados carregados no formulário.", "info");
+    };
+
+    window.excluirRegistro = (id) => {
+      empresas = empresas.filter((e) => e.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(empresas));
+      renderTabela(document.getElementById("filtroBusca").value);
+      showToast("Registro removido.", "info");
+    };
+
+    document.getElementById("filtroBusca").addEventListener("input", (e) => {
+      renderTabela(e.target.value);
+    });
+
+    // Copiar Ficha Formatada
+    document.getElementById("btnCopiar").addEventListener("click", () => {
+      const texto = [
+        `=== FICHA CADASTRAL PESSOA JURÍDICA ===`,
+        `Empresa: ${inputs.nomeEmpresa.value}`,
+        `CNPJ: ${inputs.cnpj.value}`,
+        `Dono / Sócio-Admin: ${inputs.nomeDono.value}`,
+        `Fundador: ${inputs.nomeFundador.value}`,
+        `Telefone: ${inputs.telefone.value}`,
+        `E-mail: ${inputs.email.value}`,
+        `Endereço: ${inputs.endereco.value}`,
+        `Cidade/UF: ${inputs.cidade.value} - ${inputs.estado.value}`,
+        `CEP: ${inputs.cep.value}`,
+      ].join("\n");
+
+      navigator.clipboard.writeText(texto);
+      showToast("Ficha copiada para a área de transferência!", "success");
+    });
+
+    // Limpar Formulário
+    document.getElementById("btnLimpar").addEventListener("click", () => {
+      form.reset();
+      inputs.cnpj.classList.remove("valid", "invalid");
+      cnpjHint.textContent = "Digite os 14 números do CNPJ";
+      cnpjHint.className = "hint";
+      atualizarPreview();
+    });
+
+    // Exportar JSON e CSV
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      if (!empresas.length) return showToast("Não há registros para exportar.", "error");
+      downloadFile(JSON.stringify(empresas, null, 2), "empresas_cnpj.json", "application/json");
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", () => {
+      if (!empresas.length) return showToast("Não há registros para exportar.", "error");
+      const headers = ["CNPJ", "Empresa", "Dono", "Fundador", "Telefone", "Email", "CEP", "Cidade", "Estado", "Endereco"];
+      const rows = empresas.map((e) =>
+        [e.cnpj, e.nomeEmpresa, e.nomeDono, e.nomeFundador, e.telefone, e.email, e.cep, e.cidade, e.estado, e.endereco]
+          .map((v) => `"${String(v || "").replace(/"/g, '""')}"`)
+          .join(";")
+      );
+      downloadFile("\uFEFF" + [headers.join(";"), ...rows].join("\n"), "empresas_cnpj.csv", "text/csv;charset=utf-8;");
+    });
+
+    // Inicialização
+    renderTabela();
+    atualizarPreview();
+  </script>
+</body>
+</html>
